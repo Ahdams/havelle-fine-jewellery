@@ -86,13 +86,13 @@
     orders.forEach(o=>{if(Object.prototype.hasOwnProperty.call(counts,o.status))counts[o.status]++});
     const query=adminQuery.trim().toLowerCase();
     const filtered=orders.filter(o=>{
-      const matchesStatus=adminFilter==='all'||o.status===adminFilter;
+      const matchesStatus=adminFilter==='all'||o.status===adminFilter||(adminFilter==='in_progress'&&['preparing','on_the_way'].includes(o.status));
       const haystack=[o.tracking_code,o.customer_name,o.customer_phone,o.customer_email,o.delivery_city].join(' ').toLowerCase();
       return matchesStatus&&(!query||haystack.includes(query));
     });
     const selected=orders.find(o=>o.id===selectedOrderId);
     const statusBadge=s=>({awaiting_transfer:'Awaiting transfer',payment_confirmed:'Paid',preparing:'Preparing',on_the_way:'On the way',delivered:'Delivered',cancelled:'Cancelled'}[s]||s);
-    const cards=[['All orders',counts.total,'all'],['Awaiting transfer',counts.awaiting_transfer,'awaiting_transfer'],['Paid',counts.payment_confirmed,'payment_confirmed'],['In progress',counts.preparing+counts.on_the_way,'preparing'],['Delivered',counts.delivered,'delivered']];
+    const cards=[['All orders',counts.total,'all'],['Awaiting transfer',counts.awaiting_transfer,'awaiting_transfer'],['Paid',counts.payment_confirmed,'payment_confirmed'],['In progress',counts.preparing+counts.on_the_way,'in_progress'],['Delivered',counts.delivered,'delivered']];
     $('adminContent').innerHTML=`
       <div class="admin-topline"><div><div class="eyebrow">Shop overview</div><h3 class="admin-section-title">Order management</h3><p class="muted">Review payments, prepare purchases and keep customers updated.</p></div><button class="outline" id="adminLogout">Sign out</button></div>
       <div class="order-metrics">${cards.map(([label,value,key])=>`<button type="button" class="metric-card ${adminFilter===key?'selected':''}" data-order-filter="${key}"><span>${label}</span><strong>${value}</strong></button>`).join('')}</div>
